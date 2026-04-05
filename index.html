@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>試作品自動化管理系統 SOP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Microsoft JhengHei','PingFang TC',sans-serif;background:#f5f7fa;color:#1a1a1a;min-height:100vh;}
+
+/* ── 頁首 ── */
+.page-header{background:#0C447C;color:#fff;padding:28px 40px 24px;}
+.page-header-inner{max-width:900px;margin:auto;}
+.page-header .label{font-size:11px;letter-spacing:.14em;opacity:.7;text-transform:uppercase;margin-bottom:6px;}
+.page-header h1{font-size:24px;font-weight:600;margin-bottom:6px;}
+.page-header p{font-size:13px;opacity:.75;line-height:1.6;}
+
+/* ── 主體 ── */
+.main{max-width:900px;margin:28px auto;padding:0 20px 60px;}
+
+/* ── 分頁 ── */
+.tabs{display:flex;gap:2px;background:#fff;border-radius:10px;padding:6px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:24px;overflow-x:auto;flex-wrap:nowrap;}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:#666;cursor:pointer;border:none;background:transparent;border-radius:7px;white-space:nowrap;transition:background .15s,color .15s;}
+.tab:hover{background:#f0f4f8;color:#1a1a1a;}
+.tab.active{background:#E6F1FB;color:#0C447C;}
+.panel{display:none;animation:fadeIn .2s ease;}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── 段落說明 ── */
+.intro{font-size:14px;color:#555;line-height:1.75;margin-bottom:20px;}
+
+/* ── 總覽卡片 ── */
+.flow-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+@media(max-width:600px){.flow-cards{grid-template-columns:1fr;}}
+.flow-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+.flow-card:hover{border-color:#185FA5;box-shadow:0 2px 10px rgba(24,95,165,.1);}
+.flow-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-bottom:12px;}
+.flow-card-title{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:6px;}
+.flow-card-desc{font-size:12px;color:#666;line-height:1.6;margin-bottom:10px;}
+
+/* ── 部門標籤 ── */
+.dept-bar{display:flex;gap:4px;flex-wrap:wrap;}
+.dept-tag{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;}
+
+/* ── 流程圖 ── */
+.svg-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:20px;overflow-x:auto;}
+
+/* ── 步驟 ── */
+.step-list{display:flex;flex-direction:column;gap:0;}
+.step-item{display:flex;gap:14px;padding:14px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;align-items:flex-start;}
+.step-item:last-child{margin-bottom:0;}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;margin-top:1px;}
+.step-body{flex:1;}
+.step-role{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.step-action{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:5px;}
+.step-detail{font-size:13px;color:#555;line-height:1.7;}
+.step-arrow{width:1px;height:14px;background:#d1d9e0;margin-left:25px;margin-bottom:0;}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;margin-right:4px;margin-top:4px;}
+code{background:#f0f4f8;padding:2px 7px;border-radius:4px;font-size:12px;font-family:'Courier New',monospace;color:#334;}
+
+/* ── 備註框 ── */
+.note-card{background:#EFF6FF;border-left:3px solid #185FA5;border-radius:0 8px 8px 0;padding:12px 16px;margin-top:16px;font-size:13px;color:#334;line-height:1.7;}
+.note-card b{color:#0C447C;}
+
+/* ── 角色卡 ── */
+.role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}
+@media(max-width:500px){.role-grid{grid-template-columns:1fr;}}
+.role-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;}
+.role-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px;}
+.role-name{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:8px;}
+.role-duties{font-size:12px;color:#555;line-height:1.8;}
+
+/* ── FAQ ── */
+.faq-item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;overflow:hidden;}
+.faq-q{padding:14px 16px;font-size:13px;font-weight:600;color:#1a1a1a;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;}
+.faq-q:hover{background:#f8fafc;}
+.faq-icon{font-size:18px;color:#999;transition:transform .2s;flex-shrink:0;line-height:1;}
+.faq-a{font-size:13px;color:#555;line-height:1.75;padding:0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease;}
+.faq-item.open .faq-a{max-height:300px;padding:12px 16px;}
+.faq-item.open .faq-icon{transform:rotate(45deg);}
+
+/* ── 段落標題 ── */
+.section-label{font-size:11px;font-weight:600;color:#999;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;}
+
+/* ── 頁尾 ── */
+.footer{text-align:center;font-size:12px;color:#aaa;margin-top:40px;padding-top:20px;border-top:1px solid #e2e8f0;}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="label">標準作業程序 SOP</div>
+    <h1>試作品自動化管理系統</h1>
+    <p>涵蓋三個自動化工作流：申請審核、工作回報、紀錄查詢，讓試作品全生命週期透明可追蹤。</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview',this)">系統總覽</button>
+    <button class="tab" onclick="switchTab('flow1',this)">① 試作單申請</button>
+    <button class="tab" onclick="switchTab('flow2',this)">② 工作回報</button>
+    <button class="tab" onclick="switchTab('flow3',this)">③ 查詢紀錄</button>
+    <button class="tab" onclick="switchTab('roles',this)">角色與職責</button>
+    <button class="tab" onclick="switchTab('faq',this)">常見問題</button>
+  </div>
+
+  <!-- ══════════ 總覽 ══════════ -->
+  <div class="panel active" id="panel-overview">
+
+    <div class="flow-cards">
+      <div class="flow-card" onclick="switchTab('flow1',document.querySelectorAll('.tab')[1])">
+        <div class="flow-num" style="background:#E6F1FB;color:#0C447C;">01</div>
+        <div class="flow-card-title">試作單申請流程</div>
+        <div class="flow-card-desc">業務填寫線上表單 → 自動通知主管審核 → 核准後通知相關部門</div>
+        <div class="dept-bar">
+          <span class="dept-tag" style="background:#E6F1FB;color:#0C447C;">業務</span>
+          <span class="dept-tag" style="background:#E6F1FB;color:#0C447C;">主管</span>
+          <span class="dept-tag" style="background:#E6F1FB;color:#0C447C;">各部門</span>
+        </div>
+      </div>
+      <div class="flow-card" onclick="switchTab('flow2',document.querySelectorAll('.tab')[2])">
+        <div class="flow-num" style="background:#E1F5EE;color:#085041;">02</div>
+        <div class="flow-card-title">工作回報流程</div>
+        <div class="flow-card-desc">各部門於網頁填寫工作進度 → 自動寫入 → 出貨時自動結案</div>
+        <div class="dept-bar">
+          <span class="dept-tag" style="background:#E1F5EE;color:#085041;">文管</span>
+          <span class="dept-tag" style="background:#E1F5EE;color:#085041;">設計</span>
+          <span class="dept-tag" style="background:#E1F5EE;color:#085041;">加工</span>
+          <span class="dept-tag" style="background:#E1F5EE;color:#085041;">品管</span>
+          <span class="dept-tag" style="background:#E1F5EE;color:#085041;">出貨</span>
+        </div>
+      </div>
+      <div class="flow-card" onclick="switchTab('flow3',document.querySelectorAll('.tab')[3])">
+        <div class="flow-num" style="background:#EEEDFE;color:#3C3489;">03</div>
+        <div class="flow-card-title">查詢試作紀錄</div>
+        <div class="flow-card-desc">任何人皆可依客戶、部番或日期查詢試作進度與各部門狀態</div>
+        <div class="dept-bar">
+          <span class="dept-tag" style="background:#EEEDFE;color:#3C3489;">所有同仁</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg width="100%" viewBox="0 0 780 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#185FA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <!-- Phase labels -->
+        <text x="30" y="38" font-size="11" font-weight="600" fill="#999" font-family="'Microsoft JhengHei',sans-serif">申請</text>
+        <text x="30" y="118" font-size="11" font-weight="600" fill="#999" font-family="'Microsoft JhengHei',sans-serif">審核</text>
+        <text x="30" y="198" font-size="11" font-weight="600" fill="#999" font-family="'Microsoft JhengHei',sans-serif">執行</text>
+        <text x="30" y="268" font-size="11" font-weight="600" fill="#999" font-family="'Microsoft JhengHei',sans-serif">結案</text>
+        <!-- Phase dividers -->
+        <line x1="75" y1="52" x2="750" y2="52" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="75" y1="132" x2="750" y2="132" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="75" y1="212" x2="750" y2="212" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4"/>
+
+        <!-- Row 1: 申請 -->
+        <rect x="80" y="16" width="130" height="38" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".8"/>
+        <text x="145" y="39" text-anchor="middle" font-size="12" font-weight="600" fill="#0C447C" font-family="'Microsoft JhengHei',sans-serif">業務填寫線上表單</text>
+
+        <line x1="210" y1="35" x2="238" y2="35" stroke="#185FA5" stroke-width="1.2" marker-end="url(#arr)"/>
+
+        <rect x="238" y="16" width="130" height="38" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".8"/>
+        <text x="303" y="39" text-anchor="middle" font-size="12" font-weight="600" fill="#0C447C" font-family="'Microsoft JhengHei',sans-serif">上傳圖面至 NAS</text>
+
+        <line x1="368" y1="35" x2="396" y2="35" stroke="#185FA5" stroke-width="1.2" marker-end="url(#arr)"/>
+
+        <rect x="396" y="16" width="140" height="38" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width=".8"/>
+        <text x="466" y="39" text-anchor="middle" font-size="12" font-weight="600" fill="#0C447C" font-family="'Microsoft JhengHei',sans-serif">Email 通知主管</text>
+
+        <!-- Row 2: 審核 -->
+        <line x1="466" y1="54" x2="466" y2="96" stroke="#185FA5" stroke-width="1.2" marker-end="url(#arr)"/>
+
+        <rect x="396" y="96" width="140" height="38" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width=".8"/>
+        <text x="466" y="119" text-anchor="middle" font-size="12" font-weight="600" fill="#633806" font-family="'Microsoft JhengHei',sans-serif">主管審核 / 退件</text>
+
+        <line x1="396" y1="115" x2="360" y2="115" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#arr2)"/>
+
+        <rect x="220" y="96" width="140" height="38" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width=".8"/>
+        <text x="290" y="119" text-anchor="middle" font-size="12" font-weight="600" fill="#173404" font-family="'Microsoft JhengHei',sans-serif">核准 → 通知同仁</text>
+
+        <!-- Row 3: 執行 -->
+        <line x1="290" y1="134" x2="290" y2="168" stroke="#0F6E56" stroke-width="1.2" marker-end="url(#arr2)"/>
+
+        <rect x="80" y="168" width="120" height="38" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".8"/>
+        <text x="140" y="191" text-anchor="middle" font-size="12" font-weight="600" fill="#085041" font-family="'Microsoft JhengHei',sans-serif">文管 / 設計</text>
+
+        <line x1="200" y1="187" x2="228" y2="187" stroke="#0F6E56" stroke-width="1.2" marker-end="url(#arr2)"/>
+
+        <rect x="228" y="168" width="120" height="38" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".8"/>
+        <text x="288" y="191" text-anchor="middle" font-size="12" font-weight="600" fill="#085041" font-family="'Microsoft JhengHei',sans-serif">加工 / 品管</text>
+
+        <line x1="348" y1="187" x2="376" y2="187" stroke="#0F6E56" stroke-width="1.2" marker-end="url(#arr2)"/>
+
+        <rect x="376" y="168" width="90" height="38" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width=".8"/>
+        <text x="421" y="191" text-anchor="middle" font-size="12" font-weight="600" fill="#085041" font-family="'Microsoft JhengHei',sans-serif">出貨</text>
+
+        <!-- Row 4: 結案 -->
+        <line x1="421" y1="206" x2="421" y2="240" stroke="#534AB7" stroke-width="1.2" marker-end="url(#arr3)"/>
+
+        <rect x="316" y="240" width="210" height="38" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width=".8"/>
+        <text x="421" y="263" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C" font-family="'Microsoft JhengHei',sans-serif">系統自動結案 ✓</text>
+
+        <!-- Query box -->
+        <rect x="580" y="168" width="140" height="38" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width=".8"/>
+        <text x="650" y="183" text-anchor="middle" font-size="12" font-weight="600" fill="#26215C" font-family="'Microsoft JhengHei',sans-serif">隨時查詢</text>
+        <text x="650" y="198" text-anchor="middle" font-size="11" fill="#534AB7" font-family="'Microsoft JhengHei',sans-serif">試作紀錄</text>
+      </svg>
+    </div>
+
+    <div class="note-card">
+      <b>系統核心精神：</b>業務申請後，整個流程由系統自動推進——Email 通知、資料寫入、狀態更新、結案標記，<b>不需要任何人手動轉交</b>，各部門只需專注於在自己的頁面填寫回報即可。
+    </div>
+  </div>
+
+  <!-- ══════════ 流程一 ══════════ -->
+  <div class="panel" id="panel-flow1">
+    <p class="intro">業務同仁透過瀏覽器開啟申請表單，填寫完畢後系統自動儲存資料、上傳圖面並通知主管審核。</p>
+    <div class="section-label">操作步驟</div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#E6F1FB;color:#185FA5;">1</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#185FA5;">業務同仁</div>
+        <div class="step-action">開啟試作申請表單</div>
+        <div class="step-detail">在瀏覽器輸入網址：<code>http://[伺服器IP]:5678/webhook/form/prototype</code><br>系統自動顯示「試作品一覽表」，並帶入今日日期。</div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#E6F1FB;color:#185FA5;">2</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#185FA5;">業務同仁</div>
+        <div class="step-action">填寫表單各欄位</div>
+        <div class="step-detail">
+          <span class="badge" style="background:#E6F1FB;color:#0C447C;">必填</span> 客戶名稱、部番、填表人、希望納期、試作數量、圖面 PDF<br>
+          <span class="badge" style="background:#F1EFE8;color:#5F5E5A;">選填</span> 聯絡人、訂單號、試作費用、材質說明、尺寸、委外廠商<br>
+          材質類別預設「金屬材質」；加工類型預設「廠內加工」，選委外時才需填廠商名稱。
+        </div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#E6F1FB;color:#185FA5;">3</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#185FA5;">業務同仁</div>
+        <div class="step-action">上傳參考圖面（PDF）並點擊提交</div>
+        <div class="step-detail">圖面為必填項目，格式限 PDF。點擊「提交試作申請」後顯示成功頁。<br>成功頁提供「查詢試作紀錄」連結，可直接前往確認。</div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#FAEEDA;color:#BA7517;">4</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#BA7517;">系統自動</div>
+        <div class="step-action">資料寫入 MySQL、圖面上傳至 NAS</div>
+        <div class="step-detail">系統自動將表單資料存入資料庫（狀態：待審核），並將圖面依命名規則 <code>[客戶名稱]_部番_No編號.pdf</code> 上傳至 NAS。</div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#FAEEDA;color:#BA7517;">5</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#BA7517;">系統自動</div>
+        <div class="step-action">Email 通知主管審核</div>
+        <div class="step-detail">系統發送含試作單資訊的 Email 給主管，內含「核准」與「退件」兩個按鈕連結，主管點擊即可完成審核。</div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#EAF3DE;color:#3B6D11;">6</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#3B6D11;">主管</div>
+        <div class="step-action">點擊 Email 中的「核准」或「退件」</div>
+        <div class="step-detail">
+          <span class="badge" style="background:#EAF3DE;color:#3B6D11;">核准</span> 狀態更新為「進行中」，系統自動 Email 通知文管、設計、加工擔當、品管、出貨、會計<br>
+          <span class="badge" style="background:#FCEBEB;color:#A32D2D;">退件</span> 狀態更新為「退件」，業務需重新申請
+        </div>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <b>注意：</b>主管的審核連結只能使用一次，請勿重複點擊。若圖面需要確認，Email 中附有圖面預覽連結。
+    </div>
+  </div>
+
+  <!-- ══════════ 流程二 ══════════ -->
+  <div class="panel" id="panel-flow2">
+    <p class="intro">主管核准後，各相關部門的同仁會收到 Email 通知。接著各部門依序在工作回報頁面填寫進度，出貨部門填寫後系統自動結案。</p>
+
+    <div class="section-label">回報順序與部門</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;align-items:center;">
+      <span style="font-size:12px;color:#888;">建議順序：</span>
+      <span class="dept-tag" style="background:#E1F5EE;color:#085041;">文管</span>
+      <span style="color:#ccc;font-size:14px;">→</span>
+      <span class="dept-tag" style="background:#E1F5EE;color:#085041;">設計</span>
+      <span style="color:#ccc;font-size:14px;">→</span>
+      <span class="dept-tag" style="background:#E1F5EE;color:#085041;">加工擔當</span>
+      <span style="color:#ccc;font-size:14px;">→</span>
+      <span class="dept-tag" style="background:#E1F5EE;color:#085041;">品管</span>
+      <span style="color:#ccc;font-size:14px;">→</span>
+      <span class="dept-tag" style="background:#FAEEDA;color:#854F0B;">出貨 ★結案</span>
+      <span style="font-size:12px;color:#888;">（另：會計）</span>
+    </div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#E1F5EE;color:#0F6E56;">1</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#0F6E56;">各部門同仁</div>
+        <div class="step-action">從 Email 通知中點擊工作回報連結</div>
+        <div class="step-detail">收到主管核准的通知 Email 後，點擊連結進入該試作單的工作回報頁面。頁面會顯示試作單基本資訊及已有的回報紀錄。<br>
+        或直接輸入：<code>http://[IP]:5678/webhook/report?id=[試作單編號]</code></div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#E1F5EE;color:#0F6E56;">2</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#0F6E56;">各部門同仁</div>
+        <div class="step-action">填寫工作回報表單</div>
+        <div class="step-detail">
+          <span class="badge" style="background:#E1F5EE;color:#085041;">必填</span> 職稱/部門（選單）、負責人姓名、工作內容說明<br>
+          <span class="badge" style="background:#F1EFE8;color:#5F5E5A;">選填</span> 備註說明<br>
+          職稱選單選項：文管、設計、加工擔當、品管、<b>出貨</b>、會計
+        </div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#E1F5EE;color:#0F6E56;">3</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#0F6E56;">各部門同仁</div>
+        <div class="step-action">點擊「儲存回報」</div>
+        <div class="step-detail">系統寫入工作紀錄，並顯示儲存成功頁面。可繼續添加其他回報或關閉頁面。</div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#FAEEDA;color:#BA7517;">4</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#BA7517;">出貨部門（重要）</div>
+        <div class="step-action">出貨後填寫回報，系統自動結案</div>
+        <div class="step-detail">當職稱選擇「<b>出貨</b>」並儲存時，系統自動將試作單狀態更新為「<b>已完成</b>」，整張試作單正式結案。無需任何人工操作。</div>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <b>同一試作單可有多筆回報：</b>各部門可多次回報進度，所有紀錄會依時間順序累積顯示在查詢頁面。只有出貨部門的回報才會觸發結案，其他部門的回報不影響試作單狀態。
+    </div>
+  </div>
+
+  <!-- ══════════ 流程三 ══════════ -->
+  <div class="panel" id="panel-flow3">
+    <p class="intro">任何同仁皆可透過查詢系統，依條件搜尋試作紀錄，確認每張試作單的狀態及各部門的回報進度。</p>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#EEEDFE;color:#534AB7;">1</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#534AB7;">任何同仁</div>
+        <div class="step-action">開啟查詢頁面</div>
+        <div class="step-detail">瀏覽器輸入：<code>http://[伺服器IP]:5678/webhook/query/prototypes</code><br>頁面顯示查詢條件表單。</div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#EEEDFE;color:#534AB7;">2</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#534AB7;">任何同仁</div>
+        <div class="step-action">輸入查詢條件（可組合使用）</div>
+        <div class="step-detail">
+          <span class="badge" style="background:#EEEDFE;color:#534AB7;">客戶名稱</span> 模糊搜尋，輸入部分名稱即可<br>
+          <span class="badge" style="background:#EEEDFE;color:#534AB7;">部番</span> 品號或料號，模糊搜尋<br>
+          <span class="badge" style="background:#EEEDFE;color:#534AB7;">狀態</span> 待審核 / 進行中 / 已完成 / 退件<br>
+          <span class="badge" style="background:#EEEDFE;color:#534AB7;">日期區間</span> 篩選申請日期範圍<br>
+          所有條件皆為選填，全部留空會顯示所有紀錄。
+        </div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#EEEDFE;color:#534AB7;">3</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#534AB7;">任何同仁</div>
+        <div class="step-action">閱讀查詢結果</div>
+        <div class="step-detail">
+          結果頁顯示每筆試作單的：客戶名稱、部番、申請人、納期、數量、狀態<br>
+          <span style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:12px;color:#888;">部門進度條：</span>
+            <span class="dept-tag" style="background:#E1F5EE;color:#085041;">文</span>
+            <span class="dept-tag" style="background:#E1F5EE;color:#085041;">設</span>
+            <span class="dept-tag" style="background:#E1F5EE;color:#085041;">加</span>
+            <span class="dept-tag" style="background:#E1F5EE;color:#085041;">品</span>
+            <span class="dept-tag" style="background:#E1F5EE;color:#085041;">出</span>
+            <span class="dept-tag" style="background:#E1F5EE;color:#085041;">會</span>
+            <span style="font-size:12px;color:#888;">已回報顯示彩色，未回報顯示灰色</span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="step-arrow"></div>
+
+    <div class="step-item">
+      <div class="step-dot" style="background:#EEEDFE;color:#534AB7;">4</div>
+      <div class="step-body">
+        <div class="step-role" style="color:#534AB7;">任何同仁</div>
+        <div class="step-action">點擊「工作回報」按鈕（可選）</div>
+        <div class="step-detail">每筆試作單右側有「工作回報」按鈕，點擊可直接跳轉至該試作單的工作回報頁面。業務同仁也可從此處追蹤進度。</div>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <b>查詢頁面亦可下載圖面：</b>結果頁面中有圖面連結，點擊後系統透過代理從 NAS 讀取並回傳 PDF，無需 VPN 或直接存取 NAS。
+    </div>
+  </div>
+
+  <!-- ══════════ 角色 ══════════ -->
+  <div class="panel" id="panel-roles">
+    <p class="intro">各角色在系統中的操作職責說明。</p>
+    <div class="role-grid">
+      <div class="role-card">
+        <div class="role-icon" style="background:#E6F1FB;">📋</div>
+        <div class="role-name">業務同仁</div>
+        <div class="role-duties">
+          · 填寫試作申請表單<br>
+          · 上傳圖面 PDF<br>
+          · 確認申請成功畫面<br>
+          · 追蹤試作進度（查詢頁）
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon" style="background:#FAEEDA;">✅</div>
+        <div class="role-name">主管</div>
+        <div class="role-duties">
+          · 收到 Email 後點擊核准或退件<br>
+          · 無需登入任何系統<br>
+          · 可從 Email 連結預覽圖面<br>
+          · 退件後業務需重新申請
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon" style="background:#E1F5EE;">🔧</div>
+        <div class="role-name">各部門同仁（文管 / 設計 / 加工 / 品管）</div>
+        <div class="role-duties">
+          · 收到通知後開啟工作回報頁<br>
+          · 填寫職稱、負責人、工作內容<br>
+          · 可多次填寫進度回報<br>
+          · 查詢頁可查看其他部門狀態
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-icon" style="background:#FAEEDA;">📦</div>
+        <div class="role-name">出貨部門</div>
+        <div class="role-duties">
+          · 同一般部門回報操作<br>
+          · <b>職稱選「出貨」是結案關鍵</b><br>
+          · 儲存後系統自動將狀態改為「已完成」<br>
+          · 整張試作單正式結案
+        </div>
+      </div>
+    </div>
+    <div class="note-card">
+      <b>會計部門：</b>同屬可回報的部門之一，填寫方式與其他部門相同，但不觸發結案邏輯。主管核准後亦會收到 Email 通知。
+    </div>
+  </div>
+
+  <!-- ══════════ FAQ ══════════ -->
+  <div class="panel" id="panel-faq">
+    <p class="intro">操作上常見的問題與解答：</p>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">申請後多久主管會收到 Email？<span class="faq-icon">+</span></div>
+      <div class="faq-a">提交成功後系統立即自動發送，通常在 1 分鐘內送達。若超過 5 分鐘未收到，請確認主管 Email 設定是否正確，或聯繫系統管理員確認 n8n 工作流狀態。</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">主管退件後，業務需要怎麼做？<span class="faq-icon">+</span></div>
+      <div class="faq-a">試作單狀態會標記為「退件」，業務需重新填寫申請表單並提交。舊的退件紀錄仍會保留在系統中，可透過查詢頁確認狀態。</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">圖面上傳格式只能 PDF 嗎？<span class="faq-icon">+</span></div>
+      <div class="faq-a">目前系統設定只接受 PDF 格式（.pdf）。若圖面為其他格式（DWG、JPG 等），請先轉換為 PDF 再上傳。</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">同一個試作單，同一部門可以回報多次嗎？<span class="faq-icon">+</span></div>
+      <div class="faq-a">可以。系統不限制回報次數，每次回報都會新增一筆紀錄，依時間順序累積。例如加工部門可在不同階段分次回報進度。</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">工作回報頁面網址在哪裡找？<span class="faq-icon">+</span></div>
+      <div class="faq-a">有三個方法取得：①主管核准後的通知 Email 中含有連結；②查詢頁面每筆試作單右側有「工作回報」按鈕；③直接在瀏覽器輸入 http://[IP]:5678/webhook/report?id=[試作單編號]。</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">已完成的試作單還能再回報嗎？<span class="faq-icon">+</span></div>
+      <div class="faq-a">技術上系統不會阻擋，但建議已結案的試作單不要再新增回報，以免造成狀態混亂。若有特殊需求請聯繫系統管理員。</div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">查詢頁面的部門進度條如何判讀？<span class="faq-icon">+</span></div>
+      <div class="faq-a">進度條顯示六個部門縮寫：文、設、加、品、出、會。彩色（有背景色）代表該部門已至少回報一次，灰色代表尚未回報。滑鼠移至圖示可查看詳細說明。</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    試作品自動化管理系統 SOP &nbsp;·&nbsp; 如有問題請聯繫系統管理員 Arno Su
+  </div>
+
+</div><!-- /main -->
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function toggleFaq(el) {
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>
